@@ -54,6 +54,10 @@ groups:
     item_classes:
       "PeriodInvoiceTemplate::FeeCalculationItem":
 
+invoices:
+  prices_include_vat:
+    enabled: true
+
 florist:
   membership_fees:
     dachverband:
