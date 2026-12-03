@@ -5,7 +5,7 @@
 #  or later. See the COPYING file at the top-level directory or at
 #  https://github.com/hitobito/hitobito_florist.
 
-class RemoveExcludeFromYearlyMembershipInvoicingFromGroups < ActiveRecord::Migration[8.1]
+class RemoveExcludeFromYearlyMembershipInvoicingFromGroups < ActiveRecord::Migration[8.0]
   SECTION_FEES = [:section_aktivmitglied_base_fee, :section_berufsmitglied_base_fee,
     :section_partnermitglied_base_fee, :section_passivmitglied_base_fee,
     :section_full_time_employee_fee, :section_part_time_employee_fee,
