@@ -29,7 +29,7 @@ class HitobitoFlorist::SettingsContract < SettingsContract
           required(:name).filled(:string)
           required(:item_type).filled(:string, included_in?: ITEM_TYPES)
           required(:account).filled(:string)
-          required(:cost_center).filled(:string)
+          optional(:cost_center).filled(:string)
           optional(:vat_rate).filled(:decimal)
           required(:dynamic_cost_parameters).hash(ITEM_PARAMETERS) do
             required(:unit_cost).filled(:decimal)

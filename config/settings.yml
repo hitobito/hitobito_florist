@@ -208,7 +208,6 @@ florist:
       - name: credit_gv_dachverband
         item_type: "Invoice::FilterCountItem"
         account: "2299"
-        cost_center: "100"
         dynamic_cost_parameters:
           unit_cost: -100
           relevant_role_types:
