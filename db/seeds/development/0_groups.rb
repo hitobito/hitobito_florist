@@ -6,6 +6,7 @@
 #  https://github.com/hitobito/hitobito_florist.
 
 require Rails.root.join("db", "seeds", "support", "group_seeder")
+require HitobitoFlorist::Wagon.root.join("db", "seeds", "support", "section_seeder")
 
 seeder = GroupSeeder.new
 
@@ -19,101 +20,4 @@ if root.address.blank?
   end
 end
 
-# Fee attributes of the sections, see https://github.com/hitobito/hitobito_florist/issues/5
-section_fees = {
-  "Aargau" => {
-    section_aktivmitglied_base_fee: 200,
-    section_berufsmitglied_base_fee: 50,
-    section_partnermitglied_base_fee: 50,
-    section_passivmitglied_base_fee: 50,
-    section_full_time_employee_fee: 50,
-    section_part_time_employee_fee: 25,
-    section_branch_fee: 50,
-    section_credit_gv_visit: -100,
-    section_fee_account: "2291"
-  },
-  "Nordwestschweiz" => {
-    section_aktivmitglied_base_fee: 0,
-    section_berufsmitglied_base_fee: 0,
-    section_partnermitglied_base_fee: 0,
-    section_passivmitglied_base_fee: 0,
-    section_full_time_employee_fee: 0,
-    section_part_time_employee_fee: 0,
-    section_branch_fee: 0,
-    section_credit_gv_visit: 0,
-    section_fee_account: "2292"
-  },
-  "Mittelland/Wallis" => {
-    section_aktivmitglied_base_fee: 200,
-    section_berufsmitglied_base_fee: 50,
-    section_partnermitglied_base_fee: 200,
-    section_passivmitglied_base_fee: 50,
-    section_full_time_employee_fee: 40,
-    section_part_time_employee_fee: 20,
-    section_branch_fee: 0,
-    section_credit_gv_visit: -100,
-    section_fee_account: "2293"
-  },
-  "Zentralschweiz" => {
-    section_aktivmitglied_base_fee: 0,
-    section_berufsmitglied_base_fee: 0,
-    section_partnermitglied_base_fee: 0,
-    section_passivmitglied_base_fee: 0,
-    section_full_time_employee_fee: 0,
-    section_part_time_employee_fee: 0,
-    section_branch_fee: 0,
-    section_credit_gv_visit: 0,
-    section_fee_account: "2294"
-  },
-  "Ostschweiz" => {
-    section_aktivmitglied_base_fee: 150,
-    section_berufsmitglied_base_fee: 50,
-    section_partnermitglied_base_fee: 100,
-    section_passivmitglied_base_fee: 40,
-    section_full_time_employee_fee: 30,
-    section_part_time_employee_fee: 15,
-    section_branch_fee: 0,
-    section_credit_gv_visit: -50,
-    section_fee_account: "2295"
-  },
-  "Zürich" => {
-    section_aktivmitglied_base_fee: 150,
-    section_berufsmitglied_base_fee: 50,
-    section_partnermitglied_base_fee: 50,
-    section_passivmitglied_base_fee: 40,
-    section_full_time_employee_fee: 40,
-    section_part_time_employee_fee: 20,
-    section_branch_fee: 50,
-    section_credit_gv_visit: -50,
-    section_fee_account: "2296"
-  },
-  "Ticino" => {
-    section_aktivmitglied_base_fee: 100,
-    section_berufsmitglied_base_fee: 50,
-    section_partnermitglied_base_fee: 100,
-    section_passivmitglied_base_fee: 100,
-    section_full_time_employee_fee: 40,
-    section_part_time_employee_fee: 20,
-    section_branch_fee: 50,
-    section_credit_gv_visit: 0,
-    section_fee_account: "2297"
-  },
-  "Suisse Romande" => {
-    section_aktivmitglied_base_fee: 255,
-    section_berufsmitglied_base_fee: 50,
-    section_partnermitglied_base_fee: 100,
-    section_passivmitglied_base_fee: 40,
-    section_full_time_employee_fee: 45,
-    section_part_time_employee_fee: 25,
-    section_branch_fee: 50,
-    section_credit_gv_visit: -50,
-    section_fee_account: "2298"
-  }
-}
-
-section_fees.each do |name, attrs|
-  Group::Sektion.seed_once(:name, parent_id: root.id, name: name)
-  Group::Sektion.find_by(parent_id: root.id, name: name).update!(attrs)
-end
-
-Group.rebuild!
+SectionSeeder.new.seed
