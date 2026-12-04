@@ -32,6 +32,9 @@ class Group::DachverbandAbonnemente < ::Group
   class BMplus < ::Role
   end
 
+  class AboGeber < ::Role
+  end
+
   roles JahresaboSchweiz, JahresaboMitglied, JahresaboEuropa, Probeabo, Lehrlingsabo, Gratisabo,
-    LehrgangFloristik, BMplus
+    LehrgangFloristik, BMplus, AboGeber
 end

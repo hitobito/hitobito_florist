@@ -22,6 +22,7 @@ of Florist.
         * Gratisabo: []
         * Lehrgang Floristik: []
         * BM-plus: []
+        * Abo-Geber:in: []
     * Sektion < Dachverband
       * Sektion
         * Aktivmitglied: []
