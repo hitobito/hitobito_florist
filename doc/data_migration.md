@@ -41,7 +41,9 @@ Every imported person gets a Kontakt role in the group "Import Datenmigration" b
 group. Code I adds a Kontakt role in "Interessenten", code X one in "Ex Mitglieder" starting the
 day after `Austrittsd`. Missing contact groups are created. Rows with code V, U or G are skipped,
 code N is ignored. `Abteilung/` is imported as c/o address and `Adresszusa` as address addition,
-`TextBox` is not imported, and `Mutationsd` is added as a note authored by the root user.
+`TextBox` is not imported. `Zusatzfeld`, `Zusatzfeld.1` and `Zusatzfeld.2` each become a note
+prefixed with the column name (e.g. "Zusatzfeld.1: <value>"), `Mutationsd` becomes a note as well.
+The notes are authored by the root user and are not visible to the person itself.
 
 Dates (`Geburtstag`, `Eintrittsd`, `Austrittsd`, `Abo Beginn`, `Abo Ende`) must be in the
 export format `YYYY-MM-DD`, other formats reject the row. `Sprachcode` 1 maps to German, 2 to

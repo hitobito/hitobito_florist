@@ -16,7 +16,7 @@ module FloristImport
       @row = row
       @attributes = row.attributes.dup
       @hints = row.hints.dup
-      @person_notes = [row.mutation_note].compact
+      @person_notes = row.person_notes
       @tags = row.tags.dup
       invalid_types = check_contact_fields.uniq
       @tags.concat(Mappings::INVALID_CONTACT_TAGS.values_at(*invalid_types))

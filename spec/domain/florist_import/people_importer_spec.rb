@@ -86,7 +86,7 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
         email: "erika@example.com", street: "Bahnhofstrasse", housenumber: "12",
         zip_code: "8001", town: "Zürich", country: "CH", canton: "zh",
         birthday: Date.new(1980, 12, 24), language: "de",
-        additional_information: "Lieferant", full_time_employee_count: 3,
+        additional_information: nil, full_time_employee_count: 3,
         part_time_employee_count: 2, apprentice_count: 1, branch_count: 0,
         visited_gv_dachverband: true, visited_gv_sektion: true)
       expect(erika.phone_numbers.map { |p| [p.number, p.category.key, p.label] })
@@ -108,9 +108,10 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
         address_addition: "c/o Hans Muster")
     end
 
-    it "adds the Mutationsdatum as note of the root user" do
+    it "adds the note columns and the Mutationsdatum as notes of the root user" do
       expect(erika.notes.map { |n| [n.text, n.author] })
-        .to eq [["Mutationsdatum: 2025-01-01", root_person]]
+        .to match_array [["Zusatzfeld.1: Lieferant", root_person],
+          ["Mutationsdatum: 2025-01-01", root_person]]
       expect(Person.find(1002).notes).to be_empty
     end
 
@@ -450,7 +451,7 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
     first = lines[1].sub("Lieferant", "\"Liefer\nant\"")
     path = write_csv(lines[0] + first + lines[10])
     described_class.new(path, log_path:, output:, progress:).run
-    expect(Person.find(1001).additional_information).to eq "Liefer\nant"
+    expect(Person.find(1001).notes.map(&:text)).to include "Zusatzfeld.1: Liefer\nant"
     expect_report("1001", "ABGELEHNT")
   end
 
@@ -513,7 +514,8 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
           ["Group::DachverbandAbonnemente::JahresaboMitglied", "Abonnemente"],
           ["Group::DachverbandKontakte::Kontakt", "Import Datenmigration"]
         ]
-      expect(replaced.notes.map(&:text)).to eq ["Mutationsdatum: 2025-01-01"]
+      expect(replaced.notes.map(&:text))
+        .to match_array ["Zusatzfeld.1: Lieferant", "Mutationsdatum: 2025-01-01"]
       expect(replaced.qualifications.map { |q| q.qualification_kind.label })
         .to match_array %w[SKBEQ Kursleiterin]
       expect_report("1001", "HINWEIS", "Bestehende Person 1001 ersetzt")

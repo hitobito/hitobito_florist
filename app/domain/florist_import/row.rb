@@ -32,6 +32,12 @@ module FloristImport
       "#{Mappings::MUTATION_NOTE_PREFIX}#{value("Mutationsd")}" if value("Mutationsd")
     end
 
+    def column_notes
+      Mappings::NOTE_COLUMNS.filter_map { |column| "#{column}: #{value(column)}" if value(column) }
+    end
+
+    def person_notes = [*column_notes, mutation_note].compact
+
     def address_number = value("Adressnumm")
 
     def first_name = value("Vorname")
@@ -55,8 +61,7 @@ module FloristImport
         "id" => id,
         "email" => email,
         "birthday" => date("Geburtstag"),
-        "language" => language,
-        "additional_information" => notes_text
+        "language" => language
       }.merge(name_attributes, address_attributes, florist_attributes, contact_attributes).compact
     end
 
@@ -130,10 +135,6 @@ module FloristImport
         @errors << "Sprachcode '#{code}' ist nicht zugeordnet"
         nil
       end
-    end
-
-    def notes_text
-      Mappings::NOTE_COLUMNS.filter_map { |column| value(column) }.join("\n").presence
     end
 
     def additional_email

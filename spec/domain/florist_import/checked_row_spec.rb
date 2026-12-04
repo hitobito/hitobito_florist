@@ -39,6 +39,11 @@ describe FloristImport::CheckedRow, :with_truemail_validation do
     expect(check.attributes).not_to have_key("tags")
   end
 
+  it "starts the notes with the note columns and the Mutationsdatum" do
+    values.merge!("Zusatzfeld.1" => "Lieferant", "Mutationsd" => "2025-01-01")
+    expect(check.person_notes).to eq ["Zusatzfeld.1: Lieferant", "Mutationsdatum: 2025-01-01"]
+  end
+
   describe "Telefonnummern" do
     it "drops an invalid mobile number" do
       values["Mobilnumme"] = "abc"

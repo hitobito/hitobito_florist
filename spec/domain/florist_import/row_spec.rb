@@ -189,19 +189,16 @@ describe FloristImport::Row do
   end
 
   describe "Notizen" do
-    it "joins the non-empty note columns" do
+    it "returns a note per non-empty note column prefixed with the column name" do
       values.merge!("Zusatzfeld" => "zahlt bar", "Zusatzfeld.1" => " ",
         "Zusatzfeld.2" => "Lieferant")
-      expect(attrs["additional_information"]).to eq "zahlt bar\nLieferant"
+      expect(row.column_notes).to eq ["Zusatzfeld: zahlt bar", "Zusatzfeld.2: Lieferant"]
+      expect(attrs).not_to have_key("additional_information")
     end
 
     it "ignores TextBox" do
       values["TextBox"] = "intern"
-      expect(attrs).not_to have_key("additional_information")
-    end
-
-    it "is absent without notes" do
-      expect(attrs).not_to have_key("additional_information")
+      expect(row.column_notes).to be_empty
     end
   end
 
