@@ -65,6 +65,10 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
     described_class.new(path, log_path:, output:, progress:, force:).run
   end
 
+  def email_validation_jobs
+    Delayed::Job.where("handler LIKE '%Contactable::EmailValidator%validate_people%'")
+  end
+
   def next_person_id
     Person.connection.select_value("SELECT nextval(pg_get_serial_sequence('people', 'id'))")
   end
@@ -390,6 +394,12 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
       expect(importer.counts[:imported]).to eq 13
     end
 
+    it "does not schedule the email validation" do
+      importer.run
+      expect(email_validation_jobs).to be_empty
+      expect(log).not_to include "E-Mail-Validierung"
+    end
+
     it "logs the same rejections as a real run" do
       entries = ->(text) { text.lines.drop(2) }
       importer.run
@@ -575,6 +585,13 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
     end
   end
 
+  it "schedules the email validation of all people" do
+    importer.run
+    expect(email_validation_jobs.count).to eq 1
+    expect(log).to include "E-Mail-Validierung aller Personen als Hintergrundjob " \
+      "#{email_validation_jobs.first.id} eingeplant"
+  end
+
   it "moves the id sequence above the imported ids" do
     Person.connection.execute("SELECT setval(pg_get_serial_sequence('people', 'id'), 1)")
     importer.run
@@ -592,6 +609,7 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
       expect(log).to include "Import abgebrochen: Fehlende Spalten: Kanton, Sektionszu"
       expect(output.string).to include "Import abgebrochen: Fehlende Spalten: Kanton, Sektionszu"
       expect(report_rows).to eq [FloristImport::Report::HEADER]
+      expect(email_validation_jobs).to be_empty
     end
 
     it "aborts if a mapped section does not exist" do
@@ -629,13 +647,14 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
         "18 Zeilen werden importiert …"]
       expect(lines.grep(/^Zeilen /).last).to start_with "Zeilen 18/18 (100%) | importiert 13 | " \
         "abgelehnt 2 | übersprungen 3 |"
-      expect(lines.last).to eq "ID-Sequenz wird gesetzt …"
+      expect(lines.last(2)).to eq ["ID-Sequenz wird gesetzt …", "E-Mail-Validierung wird eingeplant …"]
     end
 
     it "shows the rollback in a dry run" do
       described_class.new(csv_path, log_path:, output:, progress:, dry_run: true).run
       expect(progress.string.lines.last).to eq "Probelauf wird zurückgerollt …\n"
       expect(progress.string).not_to include "ID-Sequenz"
+      expect(progress.string).not_to include "E-Mail-Validierung"
     end
 
     it "ends with the last phase on an abort" do
