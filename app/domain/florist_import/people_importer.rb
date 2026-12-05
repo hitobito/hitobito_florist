@@ -70,6 +70,8 @@ module FloristImport
 
       @progress.phase("ID-Sequenz wird gesetzt …")
       update_id_sequence
+      @progress.phase("E-Mail-Validierung wird eingeplant …")
+      schedule_email_validation
     end
 
     def import_rows(table)
@@ -160,6 +162,12 @@ module FloristImport
       ::Person.connection.execute(
         "SELECT setval(pg_get_serial_sequence('people', 'id'), #{next_id}, false)"
       )
+    end
+
+    # validates the emails of all people with DNS lookups and tags the invalid ones
+    def schedule_email_validation
+      job = Contactable::EmailValidator.new.delay.validate_people
+      @log.info("E-Mail-Validierung aller Personen als Hintergrundjob #{job.id} eingeplant")
     end
 
     def print_result(text)
