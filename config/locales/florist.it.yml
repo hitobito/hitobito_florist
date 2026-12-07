@@ -16,7 +16,38 @@ it:
         visited_gv_dachverband: Partecipazione all’assemblea generale
         visited_gv_sektion: Partecipazione all’assemblea generale – sezione
 
+      ### MAILING LISTS
+
+      bounces:
+        mailing_list_ids: ID liste di distribuzione
+      mailing_list:
+        subscribable_fors:
+          configured: "Solo destinatari configurati"
+        subscribers_may_post: "I destinatari possono scrivere sulla mailing list"
+      role:
+        class:
+          permission:
+            description:
+              layer_and_below_full: Leggere e scrivere tutto su questo livello e su tutti i livelli inferiori. Creare eventi e liste di distribuzione su questo livello.
+              layer_full: Leggere e scrivere tutto su questo livello. Creare eventi e liste di distribuzione su questo livello.
+              group_and_below_full: Leggere e scrivere sul gruppo e su tutti i gruppi sottostanti (senza livelli). Compresa la creazione di eventi e liste di distribuzione.
+              group_full: Leggere e scrivere su questo gruppo. Creare eventi e liste di distribuzione su questo gruppo.
+      service_token:
+        mailing_lists: "Destinatari delle liste di distribuzione di questo livello"
+
     models:
+
+      ### MAILING LISTS
+
+      mailing_list:
+        one: lista di distribuzione
+        many: Liste di distribuzione
+        other: Liste di distribuzione
+
+      subscription:
+        one: "destinatario/a"
+        many: "Destinatari/e"
+        other: "Destinatari/e"
 
       ### INVOICES
 
@@ -136,6 +167,110 @@ it:
       group/sektion/ex_mitglied:
         one: Ex Mitglied
         other: Ex Mitglieder
+
+  ### MAILING LISTS
+  # Im Core heissen Mailinglisten "Abo". Das verwechseln die Anwender:innen
+  # mit den Magazin-Abos, deshalb heissen sie hier "Verteiler" (hitobito_florist#28).
+
+  delayed_job:
+    export/subscriptions_job: "Esportazione destinatari"
+
+  doorkeeper:
+    scopes:
+      api: "Leggere tutte le persone, i gruppi, gli eventi, le liste di distribuzione e le fatture a cui hai accesso tramite le interfacce JSON"
+      mailing_lists: Leggere tutte le liste di distribuzione a cui hai accesso
+
+  contactable:
+    additional_email_fields:
+      tooltip_mailings: "Invii delle liste di distribuzione, conferme per email, ecc. verranno inoltre spediti agli indirizzi selezionati qui di seguito."
+
+  group:
+    merge:
+      select:
+        explanation: >
+          Nel fusionare due gruppi vengono uniti tutti i sottogruppi, gli eventi e le persone inclusi i ruoli di entrambi i gruppi. Le liste di distribuzione non vengono riprese. I gruppi pre-esistenti saranno poi visualizzabili sotto "cancellato".
+    person_add_requests:
+      index:
+        explanation: >
+          Se attivata, le persone di questo livello vengono aggiunte a gruppi, eventi e liste di distribuzione solo dopo che una persona con diritto di accesso ha dato l'autorizzazione.
+  mailing_lists:
+    global:
+      link:
+        add: Creare una lista di distribuzione
+    form:
+      caption_subscribable: "I destinatari possono iscriversi/disiscriversi autonomamente"
+      caption_subscribers_may_post: "I destinatari possono scrivere alla mailing list"
+      help_mailchimp_sync: "I destinatari possono venir esportati alla lista MailChimp. Quest'azione sovrascrive la lista MailChimp ed i contatti esistenti vengono eliminati."
+    subscriber_lists:
+      create:
+        success:
+          one: "Una persona è stata aggiunta con successo alla lista di distribuzione '%{mailing_list}'."
+          many: "%{count} persone sono state aggiunte con successo alla lista di distribuzione '%{mailing_list}'."
+          other: "%{count} persone sono state aggiunte con successo alla lista di distribuzione '%{mailing_list}'."
+
+  mailing_list_decorator:
+    may_subscribe: "I destinatari possono iscriversi/disiscriversi autonomamente"
+    may_not_subscribe: "I destinatari <strong>non</strong> possono iscriversi/disiscriversi autonomamente"
+    subscribers_must_opt_in: "I destinatari devono iscriversi/disiscriversi <strong>autonomamente</strong>"
+    subscribers_may_post: "I destinatari possono scrivere sulla mailing list"
+    subscribers_may_not_post: "I destinatari <strong>non</strong> possono scrivere alla mailing list"
+
+  people:
+    tabs:
+      subscriptions: Liste di distribuzione
+    multiselect_actions:
+      add_to_mailing_list: Aggiungi alla lista di distribuzione
+
+  person:
+    add_requests:
+      creator:
+        mailing_list:
+          success: "Abbiamo inviato una richiesta d'accesso per %{person}. La persona viene aggiunta alla lista di distribuzione non appena viene accettata la richiesta."
+    subscriptions:
+      index:
+        my_subscriptions: Le mie liste di distribuzione
+        available_subscriptions: Liste di distribuzione disponibili
+
+  person_duplicates:
+    merge:
+      form:
+        merge_hint: "Durante la fusione, vengono trasferiti i ruoli, i numeri di telefono, le e-mail aggiuntive, gli inserimenti nei social media, le fatture, le note, i tag, le liste di distribuzione, i familiari, gli inviti e le partecipazioni a eventi e le qualifiche. Tutti gli altri dati relativi a questa persona, come le registrazioni di registro, ecc. vengono cancellati."
+
+  roles:
+    info:
+      role_only_public: >
+        Il ruolo %{role} nel gruppo %{group} può visualizzare solo i dati pubblici (gruppi, eventi e liste di distribuzione; nessun'altra persona).
+  tags:
+    list:
+      confirm_delete: >
+        Vuoi davvero eliminare questa voce? Questo cancellerà il tag da tutti i profili personali, le liste di distribuzione e i filtri personali in cui è ancora utilizzato.
+  subscriber:
+    group:
+      edit:
+        title: "Modificare i destinatari"
+      form:
+        subgroups_selectable: "Possono essere selezionati unicamente i gruppi all'interno del gruppo della lista di distribuzione"
+        subgroups_and_siblings_selectable: "Possono essere selezionati unicamente i gruppi all'interno del gruppo della lista di distribuzione oppure i gruppi vicini di tipo %{type}"
+    exclude_person:
+      form:
+        exclude_subscriber: "Escludere destinatario/a"
+    subscriber_lists:
+      new:
+        title: Aggiungere persone alla lista di distribuzione
+        mailing_list_search: Cerca lista di distribuzione
+        mailing_lists_in_local_hierarchy_hint: "È possibile selezionare le liste di distribuzione di supergruppi e sottogruppi del gruppo corrente."
+
+  subscriber/user:
+    success: "Sei stato aggiunto alla lista di distribuzione con successo."
+    failure: "Non puoi essere aggiunto alla lista di distribuzione: %{errors}"
+    unsubscribed: "Sei stato eliminato con successo dalla lista di distribuzione."
+
+  subscriber/exclude_person:
+    failure: "%{subscriber} non è destinatario/a"
+
+  subscriptions:
+    list:
+      export_not_allowed: "Non è possibile esportare i destinatari di questa lista di distribuzione perché contengono anche ruoli e/o eventi al di fuori del tuo ambito di autorizzazioni."
 
   period_invoice_template:
     fee_calculation_item_fields:

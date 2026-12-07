@@ -16,7 +16,38 @@ fr:
         visited_gv_dachverband: Participation à l’assemblée générale
         visited_gv_sektion: Adhésion membre professionnel – section
 
+      ### MAILING LISTS
+
+      bounces:
+        mailing_list_ids: ID des listes de diffusion
+      mailing_list:
+        subscribable_fors:
+          configured: "Destinataires configurés uniquement"
+        subscribers_may_post: "Les destinataires peuvent écrire à la liste de diffusion"
+      role:
+        class:
+          permission:
+            description:
+              layer_and_below_full: Ecriture / lecture à ce niveau et aux niveaux subordonnés. Création d'événements et de listes de diffusion à ce niveau.
+              layer_full: Ecriture / lecture à ce niveau. Création d'événements et de listes de diffusion à ce niveau.
+              group_and_below_full: Lecture et rédaction dans le groupe et dans tous les sous-groupes (sans niveaux). Y compris la création d'événements et de listes de diffusion.
+              group_full: Ecriture / lecture au niveau du groupe. Création d'événements et de listes de diffusion au niveau du groupe.
+      service_token:
+        mailing_lists: "Destinataires des listes de diffusion de ce niveau"
+
     models:
+
+      ### MAILING LISTS
+
+      mailing_list:
+        one: liste de diffusion
+        many: Listes de diffusion
+        other: Listes de diffusion
+
+      subscription:
+        one: "destinataire"
+        many: "Destinataires"
+        other: "Destinataires"
 
       ### INVOICES
 
@@ -162,6 +193,110 @@ fr:
         one: Ancien membre
         many: Anciens membres
         other: Anciens membres
+
+  ### MAILING LISTS
+  # Im Core heissen Mailinglisten "Abo". Das verwechseln die Anwender:innen
+  # mit den Magazin-Abos, deshalb heissen sie hier "Verteiler" (hitobito_florist#28).
+
+  delayed_job:
+    export/subscriptions_job: "Exportation des destinataires"
+
+  doorkeeper:
+    scopes:
+      api: "Lire toutes les personnes, groupes, événements, listes de diffusion et factures auxquels tu as accès via les interfaces JSON"
+      mailing_lists: Lire toutes les listes de diffusion auxquelles tu as accès
+
+  contactable:
+    additional_email_fields:
+      tooltip_mailings: "Les envois des listes de diffusion, les confirmations par e-mail etc. sont également envoyés à toutes les adresses marquées ici."
+
+  group:
+    merge:
+      select:
+        explanation: >
+          En fusionnant deux groupes, tous les sous-groupes, événements et personnes (rôles inclus) des deux groupes seront réunis. Les listes de diffusion ne seront pas reprises. Les groupes actuels seront encore visibles sous 'effacés'.
+    person_add_requests:
+      index:
+        explanation: >
+          Lorsque cette fonction est active, les personnes sont uniquement ajoutées à «groupes», «activités» et «listes de diffusion» après que la personne habilitée à donner les accès donne son accord.
+  mailing_lists:
+    global:
+      link:
+        add: Créer une liste de diffusion
+    form:
+      caption_subscribable: "Les destinataires peuvent s'inscrire/se désinscrire eux-mêmes."
+      caption_subscribers_may_post: "Les destinataires peuvent écrire à la liste de diffusion"
+      help_mailchimp_sync: "Les destinataires peuvent être exportés vers la liste MailChimp. Cette action écrase la liste MailChimp et les contacts actuels sont effacés."
+    subscriber_lists:
+      create:
+        success:
+          one: "Une personne a été ajoutée avec succès à la liste de diffusion '%{mailing_list}'"
+          many: "%{count} personnes ont été ajoutées avec succès à la liste de diffusion '%{mailing_list}'."
+          other: "%{count} personnes ont été ajoutées avec succès à la liste de diffusion '%{mailing_list}'."
+
+  mailing_list_decorator:
+    may_subscribe: "Les destinataires peuvent s'inscrire / se désinscrire eux-mêmes"
+    may_not_subscribe: "Les destinataires <strong>ne peuvent pas</strong> s'inscrire / se désinscrire eux-mêmes"
+    subscribers_must_opt_in: "Les destinataires doivent s'inscrire/se désinscrire <strong>eux-mêmes</strong>"
+    subscribers_may_post: "Les destinataires peuvent écrire à la liste de diffusion"
+    subscribers_may_not_post: "Les destinataires <strong>ne peuvent pas</strong> écrire à la liste de diffusion"
+
+  people:
+    tabs:
+      subscriptions: Listes de diffusion
+    multiselect_actions:
+      add_to_mailing_list: Ajouter à la liste de diffusion
+
+  person:
+    add_requests:
+      creator:
+        mailing_list:
+          success: "Nous avons envoyé une demande d'accès pour %{person}. La personne sera ajoutée à la liste de diffusion dès que la requête sera débloquée."
+    subscriptions:
+      index:
+        my_subscriptions: Mes listes de diffusion
+        available_subscriptions: Listes de diffusion disponibles
+
+  person_duplicates:
+    merge:
+      form:
+        merge_hint: "Lors de la fusion, les rôles, numéros de téléphone, e-mails supplémentaires, entrées dans les médias sociaux, factures, notes, tags, listes de diffusion, membres de la famille, invitations à des événements et participations ainsi que les qualifications sont repris. Toutes les autres données de cette personne, comme par exemple les entrées de log, etc. sont supprimées."
+
+  roles:
+    info:
+      role_only_public: >
+        Le rôle %{role} du groupe %{group} ne peut voir que les données publiques (groupes, événements et listes de diffusion; pas d'autres personnes).
+  tags:
+    list:
+      confirm_delete: >
+        Voulez-vous vraiment supprimer cette entrée ? Cela supprimera le tag de tous les profils, listes de diffusion et filtres de personnes dans lesquels il est encore utilisé.
+  subscriber:
+    group:
+      edit:
+        title: "Modifier les destinataires"
+      form:
+        subgroups_selectable: "Seuls des groupes à un niveau inférieur du groupe de la liste de diffusion peuvent être sélectionnés."
+        subgroups_and_siblings_selectable: "Seuls des groupes à un niveau inférieur du groupe de la liste de diffusion ou inférieur aux groupes voisins de type %{type} peuvent être sélectionnés."
+    exclude_person:
+      form:
+        exclude_subscriber: "Exclure le/la destinataire"
+    subscriber_lists:
+      new:
+        title: Ajouter des personnes à la liste de diffusion
+        mailing_list_search: Rechercher une liste de diffusion
+        mailing_lists_in_local_hierarchy_hint: "Possibilité de sélectionner des listes de diffusion de sur- et sous-groupes du groupe actuel"
+
+  subscriber/user:
+    success: "Tu as été ajouté(e) à la liste de diffusion."
+    failure: "Tu n'as pas pu être ajouté(e) à la liste de diffusion: %{errors}"
+    unsubscribed: "Tu as été retiré(e) de la liste de diffusion avec succès."
+
+  subscriber/exclude_person:
+    failure: "%{subscriber} n'est pas destinataire"
+
+  subscriptions:
+    list:
+      export_not_allowed: "Tu n'as pas le droit d'exporter les destinataires de cette liste de diffusion, car ils contiennent des rôles ou des activités qui ne font pas partie de ton domaine d'autorisation."
 
   period_invoice_template:
     fee_calculation_item_fields:
