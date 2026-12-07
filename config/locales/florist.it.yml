@@ -93,6 +93,10 @@ it:
         one: BM-plus
         other: BM-plus
 
+      group/dachverband_abonnemente/abo_geber:
+        one: "Abo-Geber:in"
+        other: "Abo-Geber:innen"
+
       group/sektion/aktivmitglied:
         one: Aktivmitglied
         other: Aktivmitglieder
