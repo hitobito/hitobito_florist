@@ -16,7 +16,36 @@ de_CH:
         visited_gv_dachverband: GV Besuch Dachverband
         visited_gv_sektion: GV Besuch Sektion
 
+      ### MAILING LISTS
+
+      bounces:
+        mailing_list_ids: Verteiler-IDs
+      mailing_list:
+        subscribable_fors:
+          configured: "Nur konfigurierte Empfänger:innen"
+        subscribers_may_post: "Empfänger:innen dürfen auf die Mailingliste schreiben"
+      role:
+        class:
+          permission:
+            description:
+              layer_and_below_full: Alles Lesen und Schreiben auf dieser Ebene und allen darunter liegenden Ebenen. Erstellen von Anlässen und Verteilern auf dieser Ebene.
+              layer_full: Alles Lesen und Schreiben auf dieser Ebene. Erstellen von Anlässen und Verteilern auf dieser Ebene.
+              group_and_below_full: Lesen und Schreiben auf der Gruppe und allen darunter liegenden Gruppen (ohne Ebenen). Inkl. Erstellen von Anlässen und Verteilern.
+              group_full: Lesen und Schreiben auf der Gruppe. Erstellen von Anlässen und Verteilern auf der Gruppe.
+      service_token:
+        mailing_lists: "Empfänger:innen von Verteilern auf dieser Ebene"
+
     models:
+
+      ### MAILING LISTS
+
+      mailing_list:
+        one: Verteiler
+        other: Verteiler
+
+      subscription:
+        one: "Empfänger:in"
+        other: "Empfänger:innen"
 
       ### INVOICES
 
@@ -136,6 +165,109 @@ de_CH:
       group/sektion/ex_mitglied:
         one: Ex Mitglied
         other: Ex Mitglieder
+
+  ### MAILING LISTS
+  # Im Core heissen Mailinglisten "Abo". Das verwechseln die Anwender:innen
+  # mit den Magazin-Abos, deshalb heissen sie hier "Verteiler" (hitobito_florist#28).
+
+  delayed_job:
+    export/subscriptions_job: "Empfänger:innen-Export"
+
+  doorkeeper:
+    scopes:
+      api: "Lesen aller Personen, Gruppen, Events, Verteiler und Rechnungen auf die du Zugriff hast, via die JSON-Schnittstellen"
+      mailing_lists: "Lesen aller Verteiler, auf die du Zugriff hast"
+
+  contactable:
+    additional_email_fields:
+      tooltip_mailings: "Versände von Verteilern, Bestätigungen per E-Mail usw. werden zusätzlich an alle hier markierten Adressen verschickt."
+
+  group:
+    merge:
+      select:
+        explanation: >
+          Beim Fusionieren zweier Gruppen werden sämtliche Untergruppen, Anlässe und Personen samt Rollen beider Gruppen zusammengeführt. Verteiler werden nicht übernommen. Die bisherigen Gruppen werden danach unter 'Gelöscht' weiterhin einsehbar sein.
+    person_add_requests:
+      index:
+        explanation: >
+          Wenn aktiv, werden Personen dieser Ebene erst zu Gruppen, Anlässen und Verteilern hinzugefügt, nachdem eine zugriffsberechtigte Person die Freigabe erteilt.
+  mailing_lists:
+    global:
+      link:
+        add: Verteiler erstellen
+    form:
+      caption_subscribable: "Empfänger:innen dürfen sich selbst an-/abmelden"
+      caption_subscribers_may_post: "Empfänger:innen dürfen auf die Mailingliste schreiben"
+      help_mailchimp_sync: "Empfänger:innen können an die MailChimp-Liste exportiert werden. Diese Aktion überschreibt die MailChimp-Liste und bestehende Kontakte werden gelöscht."
+    subscriber_lists:
+      create:
+        success:
+          one: "Eine Person wurde erfolgreich zum Verteiler '%{mailing_list}' hinzugefügt"
+          other: "%{count} Personen wurden erfolgreich zum Verteiler '%{mailing_list}' hinzugefügt"
+
+  mailing_list_decorator:
+    may_subscribe: "Empfänger:innen dürfen sich selbst an/abmelden"
+    may_not_subscribe: "Empfänger:innen dürfen sich <strong>nicht</strong> selbst an/abmelden"
+    subscribers_must_opt_in: "Empfänger:innen müssen sich <strong>selbst</strong> an/abmelden"
+    subscribers_may_post: "Empfänger:innen dürfen auf die Mailingliste schreiben"
+    subscribers_may_not_post: "Empfänger:innen dürfen <strong>nicht</strong> auf die Mailingliste schreiben"
+
+  people:
+    tabs:
+      subscriptions: Verteiler
+    multiselect_actions:
+      add_to_mailing_list: Zu Verteiler hinzufügen
+
+  person:
+    add_requests:
+      creator:
+        mailing_list:
+          success: "Wir haben eine Zugriffsanfrage für %{person} versendet. Die Person wird zum Verteiler hinzugefügt, sobald die Anfrage freigegeben wird."
+    subscriptions:
+      index:
+        my_subscriptions: Meine Verteiler
+        available_subscriptions: Verfügbare Verteiler
+
+  person_duplicates:
+    merge:
+      form:
+        merge_hint: "Beim Zusammenführen werden die Rollen, Telefonnummern, zusätzlichen E-Mails, Social Media Einträge, Rechnungen, Notizen, Tags, Verteiler, Familienmitglieder, Event Einladungen und Teilnahmen sowie auch Qualifikationen übernommen. Alle anderen Daten dieser Person wie z.B. Log Einträge usw. werden gelöscht."
+
+  roles:
+    info:
+      role_only_public: >
+        Die Rolle %{role} in der Gruppe %{group} kann nur öffentliche Daten (Gruppen, Anlässe und Verteiler; keine anderen Personen) sehen.
+  tags:
+    list:
+      confirm_delete: >
+        Wollen Sie diesen Eintrag wirklich löschen? Dies löscht das Tag aus allen Personenprofilen, Verteilern und Personenfiltern in welchen es noch verwendet wird.
+  subscriber:
+    group:
+      edit:
+        title: "Empfänger:innen bearbeiten"
+      form:
+        subgroups_selectable: "Es können nur Gruppen unterhalb der Verteilergruppe ausgewählt werden"
+        subgroups_and_siblings_selectable: "Es können nur Gruppen unterhalb der Verteilergruppe oder unterhalb der benachbarten Gruppen vom Typ %{type} ausgewählt werden"
+    exclude_person:
+      form:
+        exclude_subscriber: "Empfänger:in ausschliessen"
+    subscriber_lists:
+      new:
+        title: Personen zu Verteiler hinzufügen
+        mailing_list_search: Verteiler suchen
+        mailing_lists_in_local_hierarchy_hint: "Verteiler von Über- und Untergruppen der aktuellen Gruppe können ausgewählt werden"
+
+  subscriber/user:
+    success: "Du wurdest dem Verteiler erfolgreich hinzugefügt."
+    failure: "Du konntest dem Verteiler nicht hinzugefügt werden: %{errors}"
+    unsubscribed: "Du wurdest erfolgreich vom Verteiler entfernt."
+
+  subscriber/exclude_person:
+    failure: "%{subscriber} ist nicht Empfänger:in"
+
+  subscriptions:
+    list:
+      export_not_allowed: "Du darfst die Empfänger:innen dieses Verteilers nicht exportieren, da diese auch Rollen und/oder Anlässe ausserhalb deines Berechtigungsbereiches enthalten."
 
   period_invoice_template:
     fee_calculation_item_fields:
