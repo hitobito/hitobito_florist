@@ -647,7 +647,8 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
         "18 Zeilen werden importiert …"]
       expect(lines.grep(/^Zeilen /).last).to start_with "Zeilen 18/18 (100%) | importiert 13 | " \
         "abgelehnt 2 | übersprungen 3 |"
-      expect(lines.last(2)).to eq ["ID-Sequenz wird gesetzt …", "E-Mail-Validierung wird eingeplant …"]
+      expect(lines.last(2)).to eq ["ID-Sequenz wird gesetzt …",
+        "E-Mail-Validierung wird eingeplant …"]
     end
 
     it "shows the rollback in a dry run" do
