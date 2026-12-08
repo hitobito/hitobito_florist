@@ -507,9 +507,17 @@ describe FloristImport::Row do
       expect(row.errors).to be_empty
     end
 
+    it "ignores the invalid abo code 0 with a hint" do
+      values["Code 3 Abo"] = abo("0", "1")
+      expect(role_types).to eq [Group::Sektion::Aktivmitglied,
+        Group::DachverbandAbonnemente::JahresaboSchweiz]
+      expect(row.hints).to eq ["Abo-Code 0 ist ungültig und wurde nicht übernommen"]
+      expect(row.errors).to be_empty
+    end
+
     it "rejects an unknown abo code" do
-      values["Code 3 Abo"] = abo("0")
-      expect(row.errors).to eq ["Code 3 Abo '0' ist unbekannt"]
+      values["Code 3 Abo"] = "X_________"
+      expect(row.errors).to eq ["Code 3 Abo 'X' ist unbekannt"]
     end
   end
 

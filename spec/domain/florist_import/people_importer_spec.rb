@@ -371,7 +371,7 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
     importer.run
     expect(report_before_last_row.first).to eq FloristImport::Report::HEADER
     expect(report_before_last_row)
-      .to include ["1011", "ABGELEHNT", "Anna", "Abo", "Code 3 Abo '0' ist unbekannt"]
+      .to include ["1011", "ABGELEHNT", "Anna", "Abo", "Code 3 Abo 'X' ist unbekannt"]
     expect(report_before_last_row.map(&:first)).not_to include "1017"
   end
 
@@ -541,7 +541,7 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
       anna = Person.create!(id: 1011, first_name: "Alt", last_name: "Anna")
       force_importer.run
       expect(anna.reload).to have_attributes(first_name: "Alt", last_name: "Anna")
-      expect_report("1011", "ABGELEHNT", "Code 3 Abo '0' ist unbekannt")
+      expect_report("1011", "ABGELEHNT", "Code 3 Abo 'X' ist unbekannt")
     end
 
     it "keeps an existing person with code V" do
@@ -724,7 +724,7 @@ describe FloristImport::PeopleImporter, :with_truemail_validation do
       importer.run
       expect(report_rows.first).to eq %w[Adressnumm Status Vorname Nachname Meldungen]
       expect(report_row("1011")).to eq ["1011", "ABGELEHNT", "Anna", "Abo",
-        "Code 3 Abo '0' ist unbekannt"]
+        "Code 3 Abo 'X' ist unbekannt"]
       expect(report_rows.size).to eq 1 + 2 + 3 + 7
     end
 

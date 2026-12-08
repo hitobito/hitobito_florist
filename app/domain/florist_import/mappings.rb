@@ -55,6 +55,9 @@ module FloristImport
       "4" => "Jahresabo Jungfloristen"
     }.freeze
 
+    # Does not exist, but appears in the export
+    INVALID_ABO_CODE = "0"
+
     SECTIONS = {
       "1" => "Aargau",
       "2" => "Nordwestschweiz",

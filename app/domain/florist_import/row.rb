@@ -190,6 +190,9 @@ module FloristImport
         elsif Mappings::IGNORED_ABO_CODES.key?(code)
           @hints << "Abo-Code #{code} (#{Mappings::IGNORED_ABO_CODES[code]}) nicht importiert"
           nil
+        elsif code == Mappings::INVALID_ABO_CODE
+          @hints << "Abo-Code #{code} ist ungültig und wurde nicht übernommen"
+          nil
         else
           @errors << "Code 3 Abo '#{code}' ist unbekannt"
           nil
