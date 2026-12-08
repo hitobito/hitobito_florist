@@ -46,8 +46,10 @@ prefixed with the column name (e.g. "Zusatzfeld.1: <value>"), `Mutationsd` becom
 The notes are authored by the root user and are not visible to the person itself.
 
 Dates (`Geburtstag`, `Eintrittsd`, `Austrittsd`, `Abo Beginn`, `Abo Ende`) must be in the
-export format `YYYY-MM-DD`, other formats reject the row. `Sprachcode` 1 maps to German, 2 to
-French and an empty value to German; other values reject the row.
+export format `YYYY-MM-DD` or in the US format `M/D/YYYY`, other formats reject the row. The
+invalid date `2050-12-32` of the export is read as open end without date and reported as hint.
+`Sprachcode` 1 maps to German, 2 to French and an empty value to German; other values reject the
+row.
 
 `Telefon Ge` is imported as phone number of category `business`, `Mobilnumme` as `mobile` and
 `Telefon Pr` as `private`. Invalid phone numbers and emails do not reject the row: the person is

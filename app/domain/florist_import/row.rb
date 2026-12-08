@@ -14,7 +14,7 @@ module FloristImport
       @errors = []
       @hints = []
       @tags = []
-      @cells = Cells.new(csv_row, errors: @errors)
+      @cells = Cells.new(csv_row, errors: @errors, hints: @hints)
       @id = @cells.integer("Adressnumm", required: true)
       @attributes = build_attributes
       @websites = [value("Homepage"), website_from_additional_email].compact

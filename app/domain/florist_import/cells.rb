@@ -10,11 +10,12 @@ module FloristImport
     INTEGER_FORMAT = /\A\d+(\.0+)?\z/
     UNSET_CODE = "_"
 
-    attr_reader :errors
+    attr_reader :errors, :hints
 
-    def initialize(csv_row, errors: [])
+    def initialize(csv_row, errors: [], hints: [])
       @csv_row = csv_row
       @errors = errors
+      @hints = hints
       @dates = {}
     end
 
@@ -55,10 +56,24 @@ module FloristImport
     def parse_date(column)
       raw = value(column)
       return if raw.nil?
+      return open_end(column, raw) if raw == Mappings::OPEN_END_DATE
 
-      Date.strptime(raw, Mappings::DATE_FORMAT)
-    rescue Date::Error
+      date = parse_date_value(raw)
+      return date if date
+
       @errors << "#{column} '#{raw}' ist kein Datum im Format #{Mappings::DATE_FORMAT_LABEL}"
+      nil
+    end
+
+    def open_end(column, raw)
+      @hints << "#{column} '#{raw}' wurde als offenes Ende übernommen"
+      nil
+    end
+
+    def parse_date_value(raw)
+      _pattern, format = Mappings::DATE_FORMATS.find { |pattern, _| pattern.match?(raw) }
+      Date.strptime(raw, format) if format
+    rescue Date::Error
       nil
     end
   end

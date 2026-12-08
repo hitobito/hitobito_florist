@@ -14,6 +14,7 @@ describe FloristImport::Row do
      "Code 4 Mit" => mit("A"), "Sektionszu" => "6.0"}
   end
   let(:values) { {} }
+  let(:date_format) { "JJJJ-MM-TT oder M/T/JJJJ" }
 
   subject(:row) { build_row(base_values.merge(values)) }
 
@@ -121,7 +122,7 @@ describe FloristImport::Row do
     it "rejects a birthday in another format" do
       values["Geburtstag"] = "24.12.1980"
       expect(attrs).not_to have_key("birthday")
-      expect(row.errors).to eq ["Geburtstag '24.12.1980' ist kein Datum im Format JJJJ-MM-TT"]
+      expect(row.errors).to eq ["Geburtstag '24.12.1980' ist kein Datum im Format #{date_format}"]
     end
   end
 
@@ -141,12 +142,12 @@ describe FloristImport::Row do
 
     it "rejects another format" do
       values.merge!("Code 3 Abo" => abo("1"), "Abo Ende" => "31.12.2018")
-      expect(row.errors).to eq ["Abo Ende '31.12.2018' ist kein Datum im Format JJJJ-MM-TT"]
+      expect(row.errors).to eq ["Abo Ende '31.12.2018' ist kein Datum im Format #{date_format}"]
     end
 
     it "rejects an invalid day" do
       values["Eintrittsd"] = "2018-02-30"
-      expect(row.errors).to eq ["Eintrittsd '2018-02-30' ist kein Datum im Format JJJJ-MM-TT"]
+      expect(row.errors).to eq ["Eintrittsd '2018-02-30' ist kein Datum im Format #{date_format}"]
     end
   end
 
@@ -341,7 +342,7 @@ describe FloristImport::Row do
 
     it "rejects an invalid date only once for several roles" do
       values.merge!("Code 4 Mit" => mit("A", "L"), "Eintrittsd" => "2015-13-01")
-      expect(row.errors).to eq ["Eintrittsd '2015-13-01' ist kein Datum im Format JJJJ-MM-TT"]
+      expect(row.errors).to eq ["Eintrittsd '2015-13-01' ist kein Datum im Format #{date_format}"]
     end
   end
 
@@ -464,6 +465,14 @@ describe FloristImport::Row do
                                     type: Group::DachverbandAbonnemente::JahresaboMitglied,
                                     start_on: Date.new(2024, 1, 1),
                                     end_on: Date.new(2024, 12, 31)})
+    end
+
+    it "creates an open ended abo role for the open end of the export" do
+      values.merge!("Code 3 Abo" => abo("2"), "Abo Beginn" => "2024-01-01",
+        "Abo Ende" => "2050-12-32")
+      expect(roles.last).to include(start_on: Date.new(2024, 1, 1), end_on: nil)
+      expect(row.errors).to be_empty
+      expect(row.hints).to eq ["Abo Ende '2050-12-32' wurde als offenes Ende übernommen"]
     end
 
     it "creates a role per abo code with the same dates" do

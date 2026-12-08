@@ -117,8 +117,13 @@ module FloristImport
 
     UNSET_VALUES = %w[0 nein false].freeze
 
-    DATE_FORMAT = "%Y-%m-%d"
-    DATE_FORMAT_LABEL = "JJJJ-MM-TT"
+    DATE_FORMATS = {
+      /\A\d{4}-\d{1,2}-\d{1,2}\z/ => "%Y-%m-%d",
+      %r{\A\d{1,2}/\d{1,2}/\d{4}\z} => "%m/%d/%Y"
+    }.freeze
+    DATE_FORMAT_LABEL = "JJJJ-MM-TT oder M/T/JJJJ"
+    # The export marks some open ended subscriptions with this invalid date
+    OPEN_END_DATE = "2050-12-32"
 
     LANGUAGES = {
       "1" => "de",

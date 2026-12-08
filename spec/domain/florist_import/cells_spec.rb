@@ -10,6 +10,7 @@ require "spec_helper"
 describe FloristImport::Cells do
   let(:headers) { ["Zahl", "Datum", "Codes", "Funktion"] }
   let(:values) { {} }
+  let(:date_format) { "JJJJ-MM-TT oder M/T/JJJJ" }
 
   subject(:cells) { described_class.new(CSV::Row.new(headers, headers.map { |h| values[h] })) }
 
@@ -58,10 +59,34 @@ describe FloristImport::Cells do
       expect(cells.date("Datum")).to eq Date.new(2024, 3, 15)
     end
 
+    it "reads the US format with month first" do
+      values["Datum"] = "8/1/2026"
+      expect(cells.date("Datum")).to eq Date.new(2026, 8, 1)
+    end
+
+    it "reads the open end of the export as no date with a hint once" do
+      values["Datum"] = "2050-12-32"
+      2.times { expect(cells.date("Datum")).to be_nil }
+      expect(cells.errors).to be_empty
+      expect(cells.hints).to eq ["Datum '2050-12-32' wurde als offenes Ende übernommen"]
+    end
+
+    it "reports a US date with a two digit year" do
+      values["Datum"] = "8/1/26"
+      expect(cells.date("Datum")).to be_nil
+      expect(cells.errors).to eq ["Datum '8/1/26' ist kein Datum im Format #{date_format}"]
+    end
+
+    it "reports an invalid US date" do
+      values["Datum"] = "16/5/1975"
+      expect(cells.date("Datum")).to be_nil
+      expect(cells.errors).to eq ["Datum '16/5/1975' ist kein Datum im Format #{date_format}"]
+    end
+
     it "reports another format once" do
       values["Datum"] = "15.03.2024"
       2.times { expect(cells.date("Datum")).to be_nil }
-      expect(cells.errors).to eq ["Datum '15.03.2024' ist kein Datum im Format JJJJ-MM-TT"]
+      expect(cells.errors).to eq ["Datum '15.03.2024' ist kein Datum im Format #{date_format}"]
     end
   end
 
