@@ -1,6 +1,6 @@
 # Hitobito Florist Changelog
 
-## unreleased
+## Version 2.11
 
 * Mailinglisten heissen neu "Verteiler" statt "Abo" und deren Mitglieder "Empfänger:innen" statt "Abonnent/-innen", damit sie nicht mit den Magazin-Abos verwechselt werden (hitobito_florist#28)
 * Neue Rolle "Abo-Geber:in" in der Gruppe Abonnemente für Personen, die ein Abo verschenken und die Abo-Rechnung erhalten (hitobito_florist#26)
