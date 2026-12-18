@@ -1,7 +1,7 @@
 [main]
 host = https://www.transifex.com
 
-[o:hitobito:p:hitobito_florist:r:wagon]
+[o:hitobito:p:hitobito_florist:r:65688058a62cf15a9beaa2640627f88b]
 file_filter = config/locales/florist.<lang>.yml
 source_file = config/locales/florist.de.yml
 source_lang = de
