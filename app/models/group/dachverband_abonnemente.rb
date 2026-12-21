@@ -11,6 +11,9 @@ class Group::DachverbandAbonnemente < ::Group
   class JahresaboSchweiz < ::Role
   end
 
+  class JahresaboSchweizKursteilnehmerMiduca < ::Role
+  end
+
   class JahresaboMitglied < ::Role
   end
 
@@ -35,6 +38,6 @@ class Group::DachverbandAbonnemente < ::Group
   class AboGeber < ::Role
   end
 
-  roles JahresaboSchweiz, JahresaboMitglied, JahresaboEuropa, Probeabo, Lehrlingsabo, Gratisabo,
-    LehrgangFloristik, BMplus, AboGeber
+  roles JahresaboSchweiz, JahresaboSchweizKursteilnehmerMiduca, JahresaboMitglied,
+    JahresaboEuropa, Probeabo, Lehrlingsabo, Gratisabo, LehrgangFloristik, BMplus, AboGeber
 end
