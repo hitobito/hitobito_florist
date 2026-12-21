@@ -148,13 +148,24 @@ describe Invoice::BatchCreate do
     end
   end
 
-  context "a role which is not invoiced" do
-    let!(:person) { member(aargau, Group::Sektion::Ehrenmitglied) }
+  {
+    aargau: [
+      Group::Sektion::Ehrenmitglied,
+      Group::Sektion::BerufsmitgliedplusLehrpersonMiduca,
+      Group::Sektion::BerufsmitgliedplusLernende
+    ],
+    abonnemente: [Group::DachverbandAbonnemente::JahresaboSchweizKursteilnehmerMiduca]
+  }.each do |group, roles|
+    roles.each do |role|
+      context "a #{role.name.demodulize}, which is not invoiced" do
+        let!(:person) { member(groups(group), role) }
 
-    before { create_invoices }
+        before { create_invoices }
 
-    it "receives no invoice" do
-      expect(invoice_run.invoices.find_by(recipient: person)).to be_nil
+        it "receives no invoice" do
+          expect(invoice_run.invoices.find_by(recipient: person)).to be_nil
+        end
+      end
     end
   end
 
