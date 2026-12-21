@@ -106,6 +106,10 @@ fr:
         many: Abonnement annuel en Suisse
         other: Abonnement annuel en Suisse
 
+      group/dachverband_abonnemente/jahresabo_schweiz_kursteilnehmer_miduca:
+        one: "Jahresabo Schweiz – Kursteilnehmer:in Miduca"
+        other: "Jahresabo Schweiz – Kursteilnehmer:innen Miduca"
+
       group/dachverband_abonnemente/jahresabo_mitglied:
         one: Abonnement annuel pour les membres
         many: Abonnement annuel pour les membres
@@ -158,6 +162,14 @@ fr:
         one: Membre professionnel Plus
         many: Membres professionnel Plus
         other: Membre professionnel Plus
+
+      group/sektion/berufsmitgliedplus_lehrperson_miduca:
+        one: Berufsmitglied plus – Lehrperson Miduca
+        other: Berufsmitglieder plus – Lehrpersonen Miduca
+
+      group/sektion/berufsmitgliedplus_lernende:
+        one: Berufsmitglied plus – Lernende
+        other: Berufsmitglieder plus – Lernende
 
       group/sektion/start_up:
         one: StartUps
