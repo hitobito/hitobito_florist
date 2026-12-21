@@ -19,6 +19,12 @@ class Group::Sektion < ::Group
   class Berufsmitgliedplus < ::Role
   end
 
+  class BerufsmitgliedplusLehrpersonMiduca < ::Role
+  end
+
+  class BerufsmitgliedplusLernende < ::Role
+  end
+
   class StartUp < ::Role
   end
 
@@ -44,6 +50,7 @@ class Group::Sektion < ::Group
     self.permissions = [:layer_full]
   end
 
-  roles Aktivmitglied, Berufsmitglied, Berufsmitgliedplus, StartUp, Ehrenmitglied,
-    Filiale, Entdecker, Partnermitglied, Passivmitglied, ExMitglied, Sektion
+  roles Aktivmitglied, Berufsmitglied, Berufsmitgliedplus, BerufsmitgliedplusLehrpersonMiduca,
+    BerufsmitgliedplusLernende, StartUp, Ehrenmitglied, Filiale, Entdecker, Partnermitglied,
+    Passivmitglied, ExMitglied, Sektion
 end
