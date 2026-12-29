@@ -6,5 +6,5 @@
 #  https://github.com/hitobito/hitobito_florist.
 
 module HitobitoFlorist
-  VERSION = "2.11.20-florist"
+  VERSION = "2.11.25-florist"
 end
